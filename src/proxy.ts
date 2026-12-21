@@ -41,7 +41,17 @@ export async function proxy(request: NextRequest) {
   );
 
   // Valida/refresca el token. No poner lógica entre createServerClient y esta llamada.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // QR del cliente escaneado sin sesión: se va al login y, al entrar, vuelve al mostrador
+  // CON el código (dura 90 s). Solo se conserva un código hexadecimal, nada más.
+  const { pathname, searchParams } = request.nextUrl;
+  const t = searchParams.get("t");
+  if (!data?.claims && /^\/b\/[a-z0-9-]+\/staff$/.test(pathname) && t && /^[0-9a-f]{32,128}$/i.test(t)) {
+    const login = new URL("/login", request.url);
+    login.searchParams.set("next", `${pathname}?t=${t}`);
+    return NextResponse.redirect(login);
+  }
 
   return response;
 }

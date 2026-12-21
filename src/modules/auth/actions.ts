@@ -33,7 +33,10 @@ export async function loginAction(
 
   // Destino opcional: solo rutas internas (evita redirecciones abiertas como //sitio.com).
   const next = String(formData.get("next") ?? "");
-  if (/^\/(?!\/)[A-Za-z0-9\-_/]*$/.test(next)) redirect(next);
+  // Rutas internas simples, o el mostrador con el código del QR (/b/<negocio>/staff?t=<hex>).
+  if (/^\/(?!\/)[A-Za-z0-9\-_/]*$/.test(next) || /^\/b\/[a-z0-9-]+\/staff\?t=[0-9a-f]{32,128}$/i.test(next)) {
+    redirect(next);
+  }
 
   const ctx = await loadContext(supabase, data.user.id, data.user.email ?? null);
   redirect(homeFor(ctx));
