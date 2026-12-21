@@ -37,6 +37,8 @@ export default async function CustomerHome() {
     .from("customers").select("business_id, marketing_consent").eq("user_id", ctx.userId);
   const consent = new Map((mine ?? []).map((c) => [c.business_id, c.marketing_consent as boolean]));
 
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+
   // Un token QR efímero (90 s, un solo uso) por tarjeta.
   const tokens = await Promise.all(
     cards.map(async (c) => {
@@ -78,7 +80,9 @@ export default async function CustomerHome() {
             {tokens[i] && (
               <Card className="w-full max-w-sm text-center">
                 <p className="mb-3 text-sm text-slate-blue">Muestra este código al pagar</p>
-                <QrCode value={tokens[i]!} />
+                {/* El QR lleva un enlace al mostrador con el código: la cámara del celular lo abre directamente.
+                    El enlace solo sirve a un empleado con sesión, y el código sigue siendo de 90 s y un solo uso. */}
+                <QrCode value={b ? `${site}/b/${b.slug}/staff?t=${tokens[i]}` : tokens[i]!} />
                 <p className="mt-2 break-all text-[10px] text-slate-blue">{tokens[i]}</p>
                 <p className="mt-1 text-xs text-slate-blue">Válido 90 segundos. Recarga para renovarlo.</p>
               </Card>

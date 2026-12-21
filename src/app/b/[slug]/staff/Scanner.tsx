@@ -16,11 +16,21 @@ type Reward = { id: string; name: string; cost: number };
  * Pantalla del mostrador. El servidor decide todo; aquí solo se envía el código leído.
  * La clave de idempotencia se conserva entre reintentos del MISMO código para no duplicar.
  */
-export function Scanner({ slug, rewards }: { slug: string; rewards: Reward[] }) {
+/** El QR puede traer el código solo o dentro de un enlace (?t=código): se acepta cualquiera de los dos. */
+function extractToken(raw: string): string {
+  const s = raw.trim();
+  try {
+    const t = new URL(s).searchParams.get("t");
+    if (t) return t;
+  } catch { /* no era un enlace: se usa tal cual */ }
+  return s;
+}
+
+export function Scanner({ slug, rewards, initialToken = "" }: { slug: string; rewards: Reward[]; initialToken?: string }) {
   const [mode, setMode] = useState<"stamp" | "redeem">("stamp");
   const [rewardId, setRewardId] = useState(rewards[0]?.id ?? "");
-  const [camera, setCamera] = useState(true);
-  const [manual, setManual] = useState("");
+  const [camera, setCamera] = useState(!initialToken);
+  const [manual, setManual] = useState(initialToken);
   const [result, setResult] = useState<OpResult | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -28,7 +38,7 @@ export function Scanner({ slug, rewards }: { slug: string; rewards: Reward[] }) 
   const keys = useRef(new Map<string, string>());
 
   function submit(raw: string) {
-    const token = raw.trim();
+    const token = extractToken(raw);
     if (!token || busy.current) return;
     busy.current = true;
     if (!keys.current.has(token)) keys.current.set(token, crypto.randomUUID());
@@ -102,6 +112,11 @@ export function Scanner({ slug, rewards }: { slug: string; rewards: Reward[] }) 
         {camera ? "Apagar cámara" : "Encender cámara"}
       </button>
 
+      {initialToken && manual === initialToken && !result && (
+        <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">
+          Código recibido desde el QR del cliente. Elige «Sumar sello» o «Canjear premio» y pulsa Enviar.
+        </p>
+      )}
       <div className="flex gap-2">
         <input
           value={manual}
