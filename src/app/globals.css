@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Identidad VJC LOYALTY: premium tecnológico, azul oscuro + blanco + azul grisáceo */
+:root {
+  --background: #f5f7fa;
+  --foreground: #0b1b33;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-brand-950: #07122a;
+  --color-brand-900: #0b1b33;
+  --color-brand-800: #12294d;
+  --color-brand-700: #1b3a6b;
+  --color-brand-500: #3b6bb5;
+  --color-brand-300: #9fb4d1;
+  --color-brand-100: #e3e9f2;
+  --color-slate-blue: #64748b;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
